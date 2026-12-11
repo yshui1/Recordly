@@ -41,6 +41,34 @@ interface UseCaptionCommandsParams {
 	handleSeek: (time: number, options?: { pause?: boolean }) => void;
 }
 
+/** Replaces one caption's text, keeping word timings where the words still line up. */
+function applyCaptionTextEdit(captions: CaptionCue[], id: string, text: string): CaptionCue[] {
+	const cue = captions.find((value) => value.id === id);
+	if (!cue) return captions;
+
+	const words = normalizeCaptionWords(cue);
+	if (words.length === 0) {
+		const normalized = normalizeCaptionEditText(text);
+		return captions.map((value) => (value.id === id ? { ...value, text: normalized } : value));
+	}
+
+	const target: CaptionEditTarget = {
+		id: cue.id,
+		startMs: cue.startMs,
+		endMs: cue.endMs,
+		text: cue.text,
+		words: words.map((word, index) => ({
+			cueId: cue.id,
+			cueWordIndex: index,
+			startMs: word.startMs,
+			endMs: word.endMs,
+			text: word.text,
+			leadingSpace: Boolean(word.leadingSpace),
+		})),
+	};
+	return updateCaptionCuesForEditedTarget(captions, target, text);
+}
+
 export function useCaptionCommands({
 	clipRegions,
 	autoCaptions,
@@ -96,34 +124,7 @@ export function useCaptionCommands({
 
 	const handleCaptionTextEdit = useCallback(
 		(id: string, text: string) => {
-			setAutoCaptions((captions) => {
-				const cue = captions.find((value) => value.id === id);
-				if (!cue) return captions;
-
-				const words = normalizeCaptionWords(cue);
-				if (words.length === 0) {
-					const normalized = normalizeCaptionEditText(text);
-					return captions.map((value) =>
-						value.id === id ? { ...value, text: normalized } : value,
-					);
-				}
-
-				const target: CaptionEditTarget = {
-					id: cue.id,
-					startMs: cue.startMs,
-					endMs: cue.endMs,
-					text: cue.text,
-					words: words.map((word, index) => ({
-						cueId: cue.id,
-						cueWordIndex: index,
-						startMs: word.startMs,
-						endMs: word.endMs,
-						text: word.text,
-						leadingSpace: Boolean(word.leadingSpace),
-					})),
-				};
-				return updateCaptionCuesForEditedTarget(captions, target, text);
-			});
+			setAutoCaptions((captions) => applyCaptionTextEdit(captions, id, text));
 		},
 		[setAutoCaptions],
 	);
@@ -131,6 +132,21 @@ export function useCaptionCommands({
 	const cancelEdit = useCallback(
 		() => videoPlaybackRef.current?.cancelCaptionEdit(),
 		[videoPlaybackRef],
+	);
+
+	/** Applies several text edits as one change, e.g. Replace All, so one undo reverts them. */
+	const handleCaptionTextsEdit = useCallback(
+		(edits: Array<{ id: string; text: string }>) => {
+			if (edits.length === 0) return;
+			cancelEdit();
+			setAutoCaptions((captions) =>
+				edits.reduce(
+					(current, edit) => applyCaptionTextEdit(current, edit.id, edit.text),
+					captions,
+				),
+			);
+		},
+		[cancelEdit, setAutoCaptions],
 	);
 	const handleCaptionRetime = useCallback(
 		(id: string, span: CaptionRetimeSpan) => {
@@ -200,6 +216,7 @@ export function useCaptionCommands({
 		handleSelectCaption,
 		handleBeginCaptionEdit,
 		handleCaptionTextEdit,
+		handleCaptionTextsEdit,
 		handleCaptionRetime,
 		handleCaptionSplit,
 		handleCaptionMerge,

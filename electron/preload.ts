@@ -899,6 +899,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
 		ipcRenderer.invoke("get-caption-model-status", modelId),
 	downloadCaptionModel: (modelId: CaptionModelId) =>
 		invokeWithDiagnostics("download-caption-model", modelId),
+	changeFasterWhisperModelFolder: () => ipcRenderer.invoke("change-faster-whisper-model-folder"),
 	deleteCaptionModel: (modelId: CaptionModelId) =>
 		ipcRenderer.invoke("delete-caption-model", modelId),
 	onCaptionModelDownloadProgress: (callback: (state: CaptionModelDownloadProgress) => void) => {
@@ -944,7 +945,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
 		videoPath: string;
 		whisperExecutablePath?: string;
 		whisperModelPath?: string;
-		engine?: "parakeet" | "whisper";
+		engine?: "parakeet" | "whisper" | "faster-whisper";
 		parakeetModelPath?: string;
 		language?: string;
 	}) => {

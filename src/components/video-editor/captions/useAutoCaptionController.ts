@@ -8,7 +8,12 @@ import {
 } from "react";
 import { toast } from "@/components/ui/toast";
 import { useScopedT } from "@/contexts/I18nContext";
-import { type CaptionModelId, getCaptionModel, isCaptionModelId } from "@/shared/captionModels";
+import {
+	type CaptionModelId,
+	getCaptionModel,
+	isCaptionModelId,
+	isLocalCaptionModel,
+} from "@/shared/captionModels";
 import { resolveAutoCaptionSourcePath } from "../autoCaptionSource";
 import { type CaptionEditTarget, updateCaptionCuesForEditedTarget } from "../captionEditing";
 import { resolveVideoUrl } from "../projectPersistence";
@@ -188,7 +193,10 @@ export function useAutoCaptionController({
 			return result.path;
 		} catch (error) {
 			if (selectedModelRef.current === captionModelId) setWhisperModelDownloadStatus("error");
-			toast.error(te("captionModelDownloadFailed", "Failed to download caption model"), {
+			const title = isLocalCaptionModel(captionModelId)
+				? te("fasterWhisperFolderFailed", "Could not use the faster-whisper model folder")
+				: te("captionModelDownloadFailed", "Failed to download caption model");
+			toast.error(title, {
 				description: getErrorMessage(error),
 			});
 			return null;
@@ -221,11 +229,42 @@ export function useAutoCaptionController({
 	}, [downloadSelectedModel, whisperModelDownloadStatus]);
 
 	const handlePickWhisperModel = useCallback(async () => {
+		if (isLocalCaptionModel(captionModelId)) {
+			if (modelOperationRef.current || captionGenerationInFlightRef.current) return;
+			const result = await window.electronAPI.changeFasterWhisperModelFolder();
+			if (!result.success || !result.path) {
+				// Closing the folder picker is not an error worth reporting.
+				if (result.error && !result.error.startsWith("Choose the folder"))
+					toast.error(
+						te(
+							"fasterWhisperFolderFailed",
+							"Could not use the faster-whisper model folder",
+						),
+						{ description: result.error },
+					);
+				return;
+			}
+			setDownloadedWhisperModelPath(result.path);
+			setWhisperModelPath(result.path);
+			setWhisperModelDownloadStatus("downloaded");
+			setWhisperModelDownloadProgress(100);
+			toast.success(
+				te("fasterWhisperFolderSelected", "faster-whisper model folder selected"),
+			);
+			return;
+		}
 		const result = await window.electronAPI.openWhisperModelPicker();
 		if (!result.success || !result.path) return;
 		setWhisperModelPath(result.path);
 		toast.success(te("whisperModelSelected", "Whisper model selected"));
-	}, [setWhisperModelPath, te]);
+	}, [
+		captionModelId,
+		setDownloadedWhisperModelPath,
+		setWhisperModelDownloadProgress,
+		setWhisperModelDownloadStatus,
+		setWhisperModelPath,
+		te,
+	]);
 
 	const handleDeleteWhisperSmallModel = useCallback(async () => {
 		if (
@@ -245,7 +284,14 @@ export function useAutoCaptionController({
 			setDownloadedWhisperModelPath(null);
 			setWhisperModelDownloadStatus("idle");
 			setWhisperModelDownloadProgress(0);
-			toast.success(te("captionModelDeleted", "Caption model removed"));
+			toast.success(
+				isLocalCaptionModel(captionModelId)
+					? te(
+							"fasterWhisperFolderForgotten",
+							"Model folder unlinked; your files were kept",
+						)
+					: te("captionModelDeleted", "Caption model removed"),
+			);
 		} catch (error) {
 			toast.error(te("captionModelDeleteFailed", "Could not remove caption model"), {
 				description: getErrorMessage(error),

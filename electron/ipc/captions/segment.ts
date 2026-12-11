@@ -1,3 +1,4 @@
+import { isSpacelessBoundary } from "../../../src/shared/captionSpacing";
 import type { CaptionCuePayload, CaptionWordPayload } from "../types";
 import { buildCaptionTextFromWords } from "./parser";
 import { padSpans, resegmentCuesBySilence, type SilenceInterval } from "./silence";
@@ -122,9 +123,13 @@ function flattenWords(cues: CaptionCuePayload[]): CaptionWordPayload[] {
 	for (const cue of cues) {
 		const words = (cue.words ?? []) as CaptionWordPayload[];
 		words.forEach((word, index) => {
-			// A new cue continues the speech, so its first word leads with a space.
+			// A new cue continues the speech, so its first word leads with a space,
+			// except between CJK words, which are written without spaces.
+			const previous = stream[stream.length - 1];
 			const leadingSpace =
-				stream.length > 0 && (index === 0 ? true : word.leadingSpace !== false);
+				previous !== undefined &&
+				(index === 0 ? true : word.leadingSpace !== false) &&
+				!isSpacelessBoundary(previous.text, word.text);
 			stream.push({
 				text: word.text,
 				startMs: word.startMs,
@@ -281,7 +286,15 @@ function mergeTwoCues(left: CaptionCuePayload, right: CaptionCuePayload): Captio
 		const joined = normalizePhraseWords([
 			...leftWords,
 			...rightWords.map((word, index) =>
-				index === 0 ? { ...word, leadingSpace: true } : word,
+				index === 0
+					? {
+							...word,
+							leadingSpace: !isSpacelessBoundary(
+								leftWords[leftWords.length - 1].text,
+								word.text,
+							),
+						}
+					: word,
 			),
 		]);
 		return {

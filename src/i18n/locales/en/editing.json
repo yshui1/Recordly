@@ -172,5 +172,8 @@
 	"mergeClipsUnavailable": "Merge requires continuous footage with matching speed and audio settings.",
 	"mergeClips": "Merge clips",
 	"captionStyleClassic": "Classic",
-	"captionStyleReveal": "Reveal"
+	"captionStyleReveal": "Reveal",
+	"fasterWhisperFolderFailed": "Could not use the faster-whisper model folder",
+	"fasterWhisperFolderSelected": "faster-whisper model folder selected",
+	"fasterWhisperFolderForgotten": "Model folder unlinked; your files were kept"
 }

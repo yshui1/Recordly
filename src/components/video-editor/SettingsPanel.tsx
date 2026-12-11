@@ -99,6 +99,7 @@ export function SettingsPanel(input: SettingsPanelProps) {
 		onGenerateAutoCaptions,
 		onClearAutoCaptions,
 		onDeleteWhisperSmallModel,
+		onSelectCaption,
 	} = props;
 	const backgroundScrollRef = useRef<HTMLDivElement>(null);
 	const backgroundScrollFade = useScrollFade(backgroundScrollRef, isBackgroundPanel);
@@ -243,6 +244,11 @@ export function SettingsPanel(input: SettingsPanelProps) {
 						onGenerateAutoCaptions={onGenerateAutoCaptions}
 						onClearAutoCaptions={onClearAutoCaptions}
 						onDeleteWhisperSmallModel={onDeleteWhisperSmallModel}
+						onEditAllCaptions={
+							autoCaptions.length > 0 && onSelectCaption
+								? () => onSelectCaption(autoCaptions[0].id)
+								: undefined
+						}
 					/>
 				);
 			case "webcam":

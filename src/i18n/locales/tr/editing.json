@@ -172,5 +172,8 @@
 	"mergeClipsUnavailable": "Birleştirme, eşleşen hız ve ses ayarlarına sahip kesintisiz çekim gerektirir.",
 	"mergeClips": "Klipleri birleştir",
 	"captionStyleClassic": "Klasik",
-	"captionStyleReveal": "Açığa Çıkarma"
+	"captionStyleReveal": "Açığa Çıkarma",
+	"fasterWhisperFolderFailed": "faster-whisper model klasörü kullanılamadı",
+	"fasterWhisperFolderSelected": "faster-whisper model klasörü seçildi",
+	"fasterWhisperFolderForgotten": "Model klasörünün bağlantısı kaldırıldı; dosyalarınız korundu"
 }

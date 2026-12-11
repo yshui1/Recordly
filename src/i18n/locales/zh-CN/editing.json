@@ -172,5 +172,8 @@
 	"mergeClipsUnavailable": "合并需要连续的素材，并且速度和音频设置必须一致。",
 	"mergeClips": "合并片段",
 	"captionStyleClassic": "经典",
-	"captionStyleReveal": "逐词显现"
+	"captionStyleReveal": "逐词显现",
+	"fasterWhisperFolderFailed": "无法使用 faster-whisper 模型文件夹",
+	"fasterWhisperFolderSelected": "已选择 faster-whisper 模型文件夹",
+	"fasterWhisperFolderForgotten": "已取消关联模型文件夹，文件已保留"
 }

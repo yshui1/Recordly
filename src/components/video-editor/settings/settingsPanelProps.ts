@@ -163,8 +163,10 @@ export interface SettingsPanelProps {
 	onDeleteWhisperSmallModel?: () => void;
 	captionCurrentTimeMs?: number;
 	selectedCaptionId?: string | null;
+	onSelectCaption?: (id: string | null) => void;
 	onBeginCaptionEdit?: (id: string) => void;
 	onCaptionTextEdit?: (id: string, text: string) => void;
+	onCaptionTextsEdit?: (edits: Array<{ id: string; text: string }>) => void;
 	onCaptionRetime?: (id: string, span: CaptionRetimeSpan) => void;
 	onCaptionSplit?: (id: string, atMs: number) => void;
 	onCaptionMerge?: (idA: string, idB: string) => void;

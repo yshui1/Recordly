@@ -889,6 +889,11 @@ interface Window {
 		deleteCaptionModel: (
 			modelId: import("../src/shared/captionModels").CaptionModelId,
 		) => Promise<{ success: boolean; error?: string }>;
+		changeFasterWhisperModelFolder: () => Promise<{
+			success: boolean;
+			path?: string;
+			error?: string;
+		}>;
 		onCaptionModelDownloadProgress: (
 			callback: (
 				state: import("../src/shared/captionModels").CaptionModelDownloadProgress,
@@ -921,7 +926,7 @@ interface Window {
 			videoPath: string;
 			whisperExecutablePath?: string;
 			whisperModelPath?: string;
-			engine?: "parakeet" | "whisper";
+			engine?: "parakeet" | "whisper" | "faster-whisper";
 			parakeetModelPath?: string;
 			language?: string;
 		}) => Promise<{

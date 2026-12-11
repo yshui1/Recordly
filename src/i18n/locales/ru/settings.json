@@ -232,7 +232,30 @@
 		"generation": "Создание",
 		"useCustomModel": "Использовать свою модель",
 		"generatingStatus": "Создание субтитров. Это может занять некоторое время.",
-		"editSaved": "Субтитр обновлён"
+		"editSaved": "Субтитр обновлён",
+		"localModelFolderUnset": "Папка модели не выбрана",
+		"changeModelFolder": "Сменить папку",
+		"chooseFolderAndGenerate": "Выбрать папку модели и создать субтитры",
+		"unlinkModelFolder": "Отвязать папку",
+		"list": {
+			"title": "Все субтитры",
+			"find": "Найти в субтитрах",
+			"matchCount": "{{shown}} из {{total}}",
+			"noMatches": "Совпадений нет.",
+			"goTo": "Перейти к субтитру {{number}}",
+			"textLabel": "Текст субтитра {{number}}",
+			"cps": "Зн/с",
+			"cpsHint": "Знаков в секунду",
+			"editAll": "Редактировать все субтитры",
+			"matchCase": "Учитывать регистр",
+			"replace": "Заменить",
+			"replaceWith": "Заменить на",
+			"replaceAll": "Заменить все",
+			"nothingReplaced": "Нечего заменять.",
+			"replacedCount": "Обновлено субтитров: {{count}}",
+			"removeCjkSpaces": "Удалить пробелы между китайскими/японскими символами ({{count}})",
+			"clearFind": "Очистить поиск"
+		}
 	},
 	"crop": {
 		"title": "Обрезка видео",

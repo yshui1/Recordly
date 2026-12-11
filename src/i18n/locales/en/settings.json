@@ -257,7 +257,8 @@
 		"modelLanguages": {
 			"parakeet-v3": "25 European languages",
 			"whisper-base": "Multilingual · 99 languages",
-			"whisper-small": "Multilingual · 99 languages"
+			"whisper-small": "Multilingual · 99 languages",
+			"faster-whisper-local": "Your model folder · Python · GPU when available"
 		},
 		"selectOnTimeline": "Select a caption on the timeline to edit it.",
 		"enabled": "Show",
@@ -299,7 +300,30 @@
 		"generation": "Generation",
 		"useCustomModel": "Use custom",
 		"generatingStatus": "Generating captions. This can take a moment.",
-		"editSaved": "Caption updated"
+		"editSaved": "Caption updated",
+		"localModelFolderUnset": "No model folder chosen",
+		"changeModelFolder": "Change folder",
+		"chooseFolderAndGenerate": "Choose model folder & generate captions",
+		"unlinkModelFolder": "Unlink Folder",
+		"list": {
+			"title": "All captions",
+			"find": "Find in captions",
+			"matchCount": "{{shown}} of {{total}}",
+			"noMatches": "No captions match.",
+			"goTo": "Go to caption {{number}}",
+			"textLabel": "Caption {{number}} text",
+			"cps": "CPS",
+			"cpsHint": "Characters per second",
+			"editAll": "Edit all captions",
+			"matchCase": "Match case",
+			"replace": "Replace",
+			"replaceWith": "Replace with",
+			"replaceAll": "Replace all",
+			"nothingReplaced": "Nothing to replace.",
+			"replacedCount": "Updated {{count}} captions",
+			"removeCjkSpaces": "Remove spaces between Chinese/Japanese characters ({{count}})",
+			"clearFind": "Clear search"
+		}
 	},
 	"crop": {
 		"title": "Crop Video",

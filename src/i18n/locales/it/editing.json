@@ -172,5 +172,8 @@
 	"mergeClipsUnavailable": "L’unione richiede riprese continue con la stessa velocità e le stesse impostazioni audio.",
 	"mergeClips": "Unisci clip",
 	"captionStyleClassic": "Classico",
-	"captionStyleReveal": "Rivela"
+	"captionStyleReveal": "Rivela",
+	"fasterWhisperFolderFailed": "Impossibile usare la cartella del modello faster-whisper",
+	"fasterWhisperFolderSelected": "Cartella del modello faster-whisper selezionata",
+	"fasterWhisperFolderForgotten": "Cartella del modello scollegata; i tuoi file sono stati conservati"
 }

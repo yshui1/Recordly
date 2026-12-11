@@ -172,5 +172,8 @@
 	"mergeClipsUnavailable": "Zum Zusammenführen muss das Material zusammenhängend sein und dieselbe Geschwindigkeit und dieselben Audioeinstellungen haben.",
 	"mergeClips": "Clips zusammenführen",
 	"captionStyleClassic": "Klassisch",
-	"captionStyleReveal": "Einblenden"
+	"captionStyleReveal": "Einblenden",
+	"fasterWhisperFolderFailed": "Der faster-whisper-Modellordner konnte nicht verwendet werden",
+	"fasterWhisperFolderSelected": "faster-whisper-Modellordner ausgewählt",
+	"fasterWhisperFolderForgotten": "Modellordner getrennt; deine Dateien wurden behalten"
 }

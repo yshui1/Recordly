@@ -280,7 +280,31 @@
 		"modelLanguages": {
 			"parakeet-v3": "25 idiomas europeus",
 			"whisper-base": "Multilíngue · 99 idiomas",
-			"whisper-small": "Multilíngue · 99 idiomas"
+			"whisper-small": "Multilíngue · 99 idiomas",
+			"faster-whisper-local": "Sua pasta de modelo · Python · GPU quando disponível"
+		},
+		"localModelFolderUnset": "Nenhuma pasta de modelo escolhida",
+		"changeModelFolder": "Alterar pasta",
+		"chooseFolderAndGenerate": "Escolher pasta do modelo e gerar legendas",
+		"unlinkModelFolder": "Desvincular pasta",
+		"list": {
+			"title": "Todas as legendas",
+			"find": "Buscar nas legendas",
+			"matchCount": "{{shown}} de {{total}}",
+			"noMatches": "Nenhuma legenda corresponde.",
+			"goTo": "Ir para a legenda {{number}}",
+			"textLabel": "Texto da legenda {{number}}",
+			"cps": "CPS",
+			"cpsHint": "Caracteres por segundo",
+			"editAll": "Editar todas as legendas",
+			"matchCase": "Diferenciar maiúsculas",
+			"replace": "Substituir",
+			"replaceWith": "Substituir por",
+			"replaceAll": "Substituir tudo",
+			"nothingReplaced": "Nada para substituir.",
+			"replacedCount": "{{count}} legendas atualizadas",
+			"removeCjkSpaces": "Remover espaços entre caracteres chineses/japoneses ({{count}})",
+			"clearFind": "Limpar busca"
 		}
 	},
 	"crop": {

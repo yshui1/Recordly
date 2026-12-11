@@ -172,5 +172,8 @@
 	"mergeClipsUnavailable": "La fusion nécessite des séquences continues avec une vitesse et des réglages audio identiques.",
 	"mergeClips": "Fusionner les clips",
 	"captionStyleClassic": "Classique",
-	"captionStyleReveal": "Révélation"
+	"captionStyleReveal": "Révélation",
+	"fasterWhisperFolderFailed": "Impossible d'utiliser le dossier du modèle faster-whisper",
+	"fasterWhisperFolderSelected": "Dossier du modèle faster-whisper sélectionné",
+	"fasterWhisperFolderForgotten": "Dossier du modèle dissocié ; vos fichiers ont été conservés"
 }

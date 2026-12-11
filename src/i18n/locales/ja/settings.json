@@ -298,7 +298,31 @@
 		"modelLanguages": {
 			"parakeet-v3": "ヨーロッパの25言語",
 			"whisper-base": "多言語 · 99言語",
-			"whisper-small": "多言語 · 99言語"
+			"whisper-small": "多言語 · 99言語",
+			"faster-whisper-local": "自分のモデルフォルダー · Python · 利用可能なら GPU"
+		},
+		"localModelFolderUnset": "モデルフォルダーが選択されていません",
+		"changeModelFolder": "フォルダーを変更",
+		"chooseFolderAndGenerate": "モデルフォルダーを選択して字幕を生成",
+		"unlinkModelFolder": "フォルダーのリンクを解除",
+		"list": {
+			"title": "すべての字幕",
+			"find": "字幕内を検索",
+			"matchCount": "{{total}} 件中 {{shown}} 件",
+			"noMatches": "一致する字幕はありません。",
+			"goTo": "字幕 {{number}} へ移動",
+			"textLabel": "字幕 {{number}} のテキスト",
+			"cps": "CPS",
+			"cpsHint": "1 秒あたりの文字数",
+			"editAll": "すべての字幕を編集",
+			"matchCase": "大文字と小文字を区別",
+			"replace": "置換",
+			"replaceWith": "置換後の文字列",
+			"replaceAll": "すべて置換",
+			"nothingReplaced": "置換するものはありません。",
+			"replacedCount": "{{count}} 件の字幕を更新しました",
+			"removeCjkSpaces": "中国語/日本語の文字間のスペースを削除 ({{count}})",
+			"clearFind": "検索をクリア"
 		}
 	},
 	"crop": {

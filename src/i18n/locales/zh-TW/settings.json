@@ -280,7 +280,31 @@
 		"modelLanguages": {
 			"parakeet-v3": "25 種歐洲語言",
 			"whisper-base": "多語言 · 99 種語言",
-			"whisper-small": "多語言 · 99 種語言"
+			"whisper-small": "多語言 · 99 種語言",
+			"faster-whisper-local": "你的模型資料夾 · Python · 可用時使用 GPU"
+		},
+		"localModelFolderUnset": "尚未選擇模型資料夾",
+		"changeModelFolder": "更換資料夾",
+		"chooseFolderAndGenerate": "選擇模型資料夾並產生字幕",
+		"unlinkModelFolder": "取消連結資料夾",
+		"list": {
+			"title": "全部字幕",
+			"find": "在字幕中尋找",
+			"matchCount": "{{shown}} / {{total}}",
+			"noMatches": "沒有符合的字幕。",
+			"goTo": "跳到第 {{number}} 則字幕",
+			"textLabel": "第 {{number}} 則字幕文字",
+			"cps": "字/秒",
+			"cpsHint": "每秒字元數",
+			"editAll": "編輯全部字幕",
+			"matchCase": "區分大小寫",
+			"replace": "取代",
+			"replaceWith": "取代為",
+			"replaceAll": "全部取代",
+			"nothingReplaced": "沒有可取代的內容。",
+			"replacedCount": "已更新 {{count}} 則字幕",
+			"removeCjkSpaces": "刪除中日文字之間的空格（{{count}}）",
+			"clearFind": "清除搜尋"
 		}
 	},
 	"crop": {

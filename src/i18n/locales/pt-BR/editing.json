@@ -172,5 +172,8 @@
 	"mergeClipsUnavailable": "A mesclagem exige gravações contínuas com a mesma velocidade e as mesmas configurações de áudio.",
 	"mergeClips": "Mesclar clipes",
 	"captionStyleClassic": "Clássico",
-	"captionStyleReveal": "Revelar"
+	"captionStyleReveal": "Revelar",
+	"fasterWhisperFolderFailed": "Não foi possível usar a pasta do modelo faster-whisper",
+	"fasterWhisperFolderSelected": "Pasta do modelo faster-whisper selecionada",
+	"fasterWhisperFolderForgotten": "Pasta do modelo desvinculada; seus arquivos foram mantidos"
 }

@@ -280,7 +280,31 @@
 		"modelLanguages": {
 			"parakeet-v3": "25 Europese talen",
 			"whisper-base": "Meertalig · 99 talen",
-			"whisper-small": "Meertalig · 99 talen"
+			"whisper-small": "Meertalig · 99 talen",
+			"faster-whisper-local": "Je eigen modelmap · Python · GPU indien beschikbaar"
+		},
+		"localModelFolderUnset": "Geen modelmap gekozen",
+		"changeModelFolder": "Map wijzigen",
+		"chooseFolderAndGenerate": "Modelmap kiezen en ondertitels genereren",
+		"unlinkModelFolder": "Map ontkoppelen",
+		"list": {
+			"title": "Alle ondertitels",
+			"find": "Zoeken in ondertitels",
+			"matchCount": "{{shown}} van {{total}}",
+			"noMatches": "Geen ondertitels gevonden.",
+			"goTo": "Ga naar ondertitel {{number}}",
+			"textLabel": "Tekst van ondertitel {{number}}",
+			"cps": "TPS",
+			"cpsHint": "Tekens per seconde",
+			"editAll": "Alle ondertitels bewerken",
+			"matchCase": "Hoofdlettergevoelig",
+			"replace": "Vervangen",
+			"replaceWith": "Vervangen door",
+			"replaceAll": "Alles vervangen",
+			"nothingReplaced": "Niets te vervangen.",
+			"replacedCount": "{{count}} ondertitels bijgewerkt",
+			"removeCjkSpaces": "Spaties tussen Chinese/Japanse tekens verwijderen ({{count}})",
+			"clearFind": "Zoekopdracht wissen"
 		}
 	},
 	"crop": {

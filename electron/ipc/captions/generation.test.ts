@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
 	session: vi.fn(),
 	parakeet: vi.fn(),
 	managedModel: vi.fn(),
+	fasterWhisper: vi.fn(),
 	recordAppProcessDiagnostic: vi.fn(),
 }));
 vi.mock("node:child_process", () => ({
@@ -49,6 +50,10 @@ vi.mock("../utils", () => ({ normalizeVideoSourcePath: (value: string) => value 
 
 vi.mock("./parakeet", () => ({ transcribeParakeetAudio: mocks.parakeet }));
 vi.mock("./captionModels", () => ({ resolveInstalledCaptionModel: mocks.managedModel }));
+vi.mock("./fasterWhisper", () => ({
+	transcribeFasterWhisperAudio: mocks.fasterWhisper,
+	getFasterWhisperModelStatus: async () => ({ success: true, exists: false, path: null }),
+}));
 vi.mock("./parakeetModel", () => ({
 	getParakeetModelStatus: async () => ({ success: true, exists: true, path: "/parakeet-model" }),
 }));
@@ -427,5 +432,50 @@ describe("Whisper runtime resolution", () => {
 			generateAutoCaptionsFromVideo({ ...options, whisperModelPath: "/models" }),
 		).rejects.toThrow("Whisper model file is a folder");
 		expect(whisperCalls()).toHaveLength(0);
+	});
+});
+
+describe("faster-whisper caption generation", () => {
+	it("runs the linked model folder instead of whisper.cpp or Parakeet", async () => {
+		mocks.managedModel.mockResolvedValue({
+			id: "faster-whisper-local",
+			engine: "faster-whisper",
+			path: "C:/models/faster-whisper-large-v3-turbo",
+		});
+		mocks.fasterWhisper.mockResolvedValue([
+			{
+				id: "caption-1",
+				text: "Hello world.",
+				startMs: 0,
+				endMs: 1200,
+				words: [
+					{ text: "Hello", startMs: 0, endMs: 500 },
+					{ text: "world.", startMs: 600, endMs: 1200, leadingSpace: true },
+				],
+			},
+		]);
+		const result = await generateAutoCaptionsFromVideo({
+			videoPath: "/video.mp4",
+			captionModelId: "faster-whisper-local",
+			language: "en",
+		});
+		expect(mocks.fasterWhisper).toHaveBeenCalledWith(
+			expect.objectContaining({
+				modelFolder: "C:/models/faster-whisper-large-v3-turbo",
+				language: "en",
+				wavPath: expect.stringMatching(/\.wav$/),
+				scriptPath: expect.stringMatching(/faster-whisper\.py$/),
+			}),
+		);
+		expect(whisperCalls()).toHaveLength(0);
+		expect(mocks.parakeet).not.toHaveBeenCalled();
+		expect(result.cues.map((cue) => cue.text).join(" ")).toContain("Hello world.");
+	});
+
+	it("asks for a model folder when none is linked", async () => {
+		await expect(
+			generateAutoCaptionsFromVideo({ videoPath: "/video.mp4", engine: "faster-whisper" }),
+		).rejects.toThrow("Choose your faster-whisper model folder");
+		expect(mocks.fasterWhisper).not.toHaveBeenCalled();
 	});
 });

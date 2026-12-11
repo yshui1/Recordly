@@ -172,5 +172,8 @@
 	"mergeClipsUnavailable": "Chỉ gộp được các đoạn video liền nhau có cùng tốc độ và cài đặt âm thanh.",
 	"mergeClips": "Gộp clip",
 	"captionStyleClassic": "Cổ điển",
-	"captionStyleReveal": "Hiện dần"
+	"captionStyleReveal": "Hiện dần",
+	"fasterWhisperFolderFailed": "Không thể dùng thư mục mô hình faster-whisper",
+	"fasterWhisperFolderSelected": "Đã chọn thư mục mô hình faster-whisper",
+	"fasterWhisperFolderForgotten": "Đã hủy liên kết thư mục mô hình; tệp của bạn vẫn được giữ"
 }

@@ -1,4 +1,5 @@
 import CaptionListPanel from "@/components/video-editor/CaptionListPanel";
+import CaptionProofList from "@/components/video-editor/CaptionProofList";
 
 import type { ResolvedSettingsPanelProps } from "./settingsPanelDefaults";
 import { useSettingsTranslations } from "./useSettingsTranslations";
@@ -7,8 +8,10 @@ export const captionItemSettingsKeys = [
 	"autoCaptions",
 	"captionCurrentTimeMs",
 	"selectedCaptionId",
+	"onSelectCaption",
 	"onBeginCaptionEdit",
 	"onCaptionTextEdit",
+	"onCaptionTextsEdit",
 	"onCaptionRetime",
 	"onCaptionSplit",
 	"onCaptionMerge",
@@ -20,8 +23,10 @@ export function CaptionItemSettings(props: Props) {
 		autoCaptions,
 		captionCurrentTimeMs,
 		selectedCaptionId,
+		onSelectCaption,
 		onBeginCaptionEdit,
 		onCaptionTextEdit,
+		onCaptionTextsEdit,
 		onCaptionRetime,
 		onCaptionSplit,
 		onCaptionMerge,
@@ -52,6 +57,17 @@ export function CaptionItemSettings(props: Props) {
 						)}
 					</p>
 				</div>
+			)}
+			{autoCaptions.length > 0 && (
+				<CaptionProofList
+					cues={autoCaptions}
+					selectedCaptionId={selectedCaptionId}
+					currentTimeMs={captionCurrentTimeMs}
+					onSelectCaption={(id) => onSelectCaption?.(id)}
+					onBeginCaptionEdit={(id) => onBeginCaptionEdit?.(id)}
+					onCaptionTextEdit={(id, text) => onCaptionTextEdit?.(id, text)}
+					onCaptionTextsEdit={(edits) => onCaptionTextsEdit?.(edits)}
+				/>
 			)}
 		</section>
 	);

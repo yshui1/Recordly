@@ -23,7 +23,24 @@ export const CAPTION_MODELS = [
 		languageDescription: "Multilingual · 99 languages",
 		wordTimestamps: true,
 	},
+	{
+		// Uses a faster-whisper (CTranslate2) model folder the user already has, run
+		// through their own Python install. Nothing is downloaded or deleted.
+		id: "faster-whisper-local",
+		label: "faster-whisper (your model)",
+		engine: "faster-whisper",
+		downloadBytes: 0,
+		languageDescription: "Your model folder · Python · GPU when available",
+		wordTimestamps: true,
+	},
 ] as const;
+
+export const LOCAL_FASTER_WHISPER_MODEL_ID = "faster-whisper-local";
+
+/** Local models live in a folder the user picked: they are linked, not downloaded. */
+export function isLocalCaptionModel(id: CaptionModelId) {
+	return id === LOCAL_FASTER_WHISPER_MODEL_ID;
+}
 
 export type CaptionModelId = (typeof CAPTION_MODELS)[number]["id"];
 export type CaptionModelDownloadProgress = {

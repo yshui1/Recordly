@@ -1,3 +1,4 @@
+import { resolveLeadingSpace } from "../../../src/shared/captionSpacing";
 import type {
 	CaptionCuePayload,
 	CaptionWordPayload,
@@ -11,7 +12,10 @@ function isFiniteNumber(value: unknown): value is number {
 
 export function buildCaptionTextFromWords(words: CaptionWordPayload[]): string {
 	return words
-		.map((word, index) => `${index > 0 && word.leadingSpace ? " " : ""}${word.text}`)
+		.map(
+			(word, index) =>
+				`${index > 0 && resolveLeadingSpace(words[index - 1].text, word.text, Boolean(word.leadingSpace)) ? " " : ""}${word.text}`,
+		)
 		.join("")
 		.trim();
 }

@@ -280,7 +280,31 @@
 		"modelLanguages": {
 			"parakeet-v3": "25 europäische Sprachen",
 			"whisper-base": "Mehrsprachig · 99 Sprachen",
-			"whisper-small": "Mehrsprachig · 99 Sprachen"
+			"whisper-small": "Mehrsprachig · 99 Sprachen",
+			"faster-whisper-local": "Dein Modellordner · Python · GPU, wenn verfügbar"
+		},
+		"localModelFolderUnset": "Kein Modellordner ausgewählt",
+		"changeModelFolder": "Ordner ändern",
+		"chooseFolderAndGenerate": "Modellordner wählen & Untertitel erzeugen",
+		"unlinkModelFolder": "Ordner trennen",
+		"list": {
+			"title": "Alle Untertitel",
+			"find": "In Untertiteln suchen",
+			"matchCount": "{{shown}} von {{total}}",
+			"noMatches": "Keine Untertitel gefunden.",
+			"goTo": "Zu Untertitel {{number}} springen",
+			"textLabel": "Text von Untertitel {{number}}",
+			"cps": "Z/s",
+			"cpsHint": "Zeichen pro Sekunde",
+			"editAll": "Alle Untertitel bearbeiten",
+			"matchCase": "Groß-/Kleinschreibung beachten",
+			"replace": "Ersetzen",
+			"replaceWith": "Ersetzen durch",
+			"replaceAll": "Alle ersetzen",
+			"nothingReplaced": "Nichts zu ersetzen.",
+			"replacedCount": "{{count}} Untertitel aktualisiert",
+			"removeCjkSpaces": "Leerzeichen zwischen chinesischen/japanischen Zeichen entfernen ({{count}})",
+			"clearFind": "Suche löschen"
 		}
 	},
 	"crop": {

@@ -172,5 +172,8 @@
 	"mergeClipsUnavailable": "병합하려면 속도 및 오디오 설정이 같은 연속된 영상이어야 합니다.",
 	"mergeClips": "클립 병합",
 	"captionStyleClassic": "클래식",
-	"captionStyleReveal": "리빌"
+	"captionStyleReveal": "리빌",
+	"fasterWhisperFolderFailed": "faster-whisper 모델 폴더를 사용할 수 없습니다",
+	"fasterWhisperFolderSelected": "faster-whisper 모델 폴더를 선택했습니다",
+	"fasterWhisperFolderForgotten": "모델 폴더 연결을 해제했습니다. 파일은 그대로 유지됩니다"
 }

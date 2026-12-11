@@ -257,7 +257,8 @@
 		"modelLanguages": {
 			"parakeet-v3": "25 ngôn ngữ châu Âu",
 			"whisper-base": "Đa ngôn ngữ · 99 ngôn ngữ",
-			"whisper-small": "Đa ngôn ngữ · 99 ngôn ngữ"
+			"whisper-small": "Đa ngôn ngữ · 99 ngôn ngữ",
+			"faster-whisper-local": "Thư mục mô hình của bạn · Python · GPU nếu có"
 		},
 		"selectOnTimeline": "Chọn phụ đề trên dòng thời gian để chỉnh sửa.",
 		"enabled": "Hiện",
@@ -299,7 +300,30 @@
 		"generation": "Tạo phụ đề",
 		"useCustomModel": "Dùng mô hình tùy chỉnh",
 		"generatingStatus": "Đang tạo phụ đề. Có thể mất một lúc.",
-		"editSaved": "Đã cập nhật phụ đề"
+		"editSaved": "Đã cập nhật phụ đề",
+		"localModelFolderUnset": "Chưa chọn thư mục mô hình",
+		"changeModelFolder": "Đổi thư mục",
+		"chooseFolderAndGenerate": "Chọn thư mục mô hình và tạo phụ đề",
+		"unlinkModelFolder": "Hủy liên kết thư mục",
+		"list": {
+			"title": "Tất cả phụ đề",
+			"find": "Tìm trong phụ đề",
+			"matchCount": "{{shown}} / {{total}}",
+			"noMatches": "Không có phụ đề phù hợp.",
+			"goTo": "Đi tới phụ đề {{number}}",
+			"textLabel": "Nội dung phụ đề {{number}}",
+			"cps": "KT/s",
+			"cpsHint": "Ký tự mỗi giây",
+			"editAll": "Sửa tất cả phụ đề",
+			"matchCase": "Khớp chữ hoa/thường",
+			"replace": "Thay thế",
+			"replaceWith": "Thay bằng",
+			"replaceAll": "Thay tất cả",
+			"nothingReplaced": "Không có gì để thay.",
+			"replacedCount": "Đã cập nhật {{count}} phụ đề",
+			"removeCjkSpaces": "Xóa khoảng trắng giữa các ký tự tiếng Trung/Nhật ({{count}})",
+			"clearFind": "Xóa tìm kiếm"
+		}
 	},
 	"crop": {
 		"title": "Cắt video",

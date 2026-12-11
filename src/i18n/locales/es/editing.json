@@ -172,5 +172,8 @@
 	"mergeClipsUnavailable": "Para combinar, el material debe ser continuo y tener la misma velocidad y los mismos ajustes de audio.",
 	"mergeClips": "Combinar clips",
 	"captionStyleClassic": "Clásico",
-	"captionStyleReveal": "Revelar"
+	"captionStyleReveal": "Revelar",
+	"fasterWhisperFolderFailed": "No se pudo usar la carpeta del modelo faster-whisper",
+	"fasterWhisperFolderSelected": "Carpeta del modelo faster-whisper seleccionada",
+	"fasterWhisperFolderForgotten": "Carpeta del modelo desvinculada; tus archivos se conservaron"
 }

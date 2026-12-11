@@ -1,7 +1,7 @@
 import { ProgressBar } from "@heroui/react";
 import { Button } from "@/components/ui/button";
 import { ColorControl } from "@/components/ui/color-picker";
-import { ClosedCaptioning, Trash } from "@/components/ui/icons";
+import { ClosedCaptioning, Pen, Trash } from "@/components/ui/icons";
 import {
 	Select,
 	SelectContent,
@@ -16,6 +16,7 @@ import {
 	type CaptionModelId,
 	getCaptionModel,
 	isCaptionModelId,
+	isLocalCaptionModel,
 } from "@/shared/captionModels";
 import { applyCaptionPreset } from "../captionPresets";
 import { SliderControl } from "../SliderControl";
@@ -38,6 +39,8 @@ interface CaptionGenerationSettingsProps {
 	onGenerateAutoCaptions?: () => void;
 	onClearAutoCaptions?: () => void;
 	onDeleteWhisperSmallModel?: () => void;
+	/** Opens the caption list for proofreading every caption in one place. */
+	onEditAllCaptions?: () => void;
 }
 
 const CAPTION_ANIMATION_OPTIONS: Array<{ value: AutoCaptionAnimation; label: string }> = [
@@ -59,9 +62,11 @@ export function CaptionGenerationSettings({
 	whisperModelDownloadProgress,
 	isGeneratingCaptions,
 	onAutoCaptionSettingsChange,
+	onPickWhisperModel,
 	onGenerateAutoCaptions,
 	onClearAutoCaptions,
 	onDeleteWhisperSmallModel,
+	onEditAllCaptions,
 }: CaptionGenerationSettingsProps) {
 	const te = useScopedT("editing");
 	const tSettings = useScopedT("settings");
@@ -83,6 +88,9 @@ export function CaptionGenerationSettings({
 	const modelReady = Boolean(whisperModelPath) && whisperModelDownloadStatus === "downloaded";
 	const isBusy = isGeneratingCaptions || isDownloading || captionModelLoading;
 	const model = getCaptionModel(captionModelId);
+	const isLocalModel = isLocalCaptionModel(captionModelId);
+	const formatModelSize = (bytes: number) =>
+		bytes > 0 ? ` · ${formatNumber(Math.round(bytes / 1_000_000))} MB` : "";
 
 	return (
 		<section className="flex flex-col gap-5">
@@ -127,7 +135,7 @@ export function CaptionGenerationSettings({
 								value={option.id}
 								textValue={option.label}
 								aria-label={option.label}
-								aria-description={`${option.languageDescription} · ${Math.round(option.downloadBytes / 1_000_000)} MB`}
+								aria-description={`${option.languageDescription}${formatModelSize(option.downloadBytes)}`}
 							>
 								<div className="flex flex-col gap-0.5 py-1">
 									<span className="text-xs font-medium">{option.label}</span>
@@ -135,10 +143,8 @@ export function CaptionGenerationSettings({
 										{tSettings(
 											`captions.modelLanguages.${option.id}`,
 											option.languageDescription,
-										)}{" "}
-										·{" "}
-										{formatNumber(Math.round(option.downloadBytes / 1_000_000))}{" "}
-										MB
+										)}
+										{formatModelSize(option.downloadBytes)}
 									</span>
 								</div>
 							</SelectItem>
@@ -150,6 +156,29 @@ export function CaptionGenerationSettings({
 					{" · "}
 					{tSettings("captions.wordTiming", "Word timing")}
 				</p>
+				{isLocalModel && (
+					<div className="flex items-center gap-2">
+						<span
+							className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground"
+							title={whisperModelPath ?? undefined}
+						>
+							{whisperModelPath ??
+								tSettings(
+									"captions.localModelFolderUnset",
+									"No model folder chosen",
+								)}
+						</span>
+						<Button
+							type="button"
+							variant="ghost"
+							disabled={isBusy || !onPickWhisperModel}
+							onClick={onPickWhisperModel}
+							className="h-7 shrink-0 px-2 text-xs"
+						>
+							{tSettings("captions.changeModelFolder", "Change folder")}
+						</Button>
+					</div>
+				)}
 				<div className="flex items-center gap-2">
 					<Button
 						type="button"
@@ -164,6 +193,11 @@ export function CaptionGenerationSettings({
 							</>
 						) : isGeneratingCaptions ? (
 							tSettings("captions.generating", "Generating...")
+						) : !modelReady && isLocalModel ? (
+							tSettings(
+								"captions.chooseFolderAndGenerate",
+								"Choose model folder & generate captions",
+							)
 						) : !modelReady ? (
 							tSettings(
 								"captions.downloadAndGenerate",
@@ -188,6 +222,18 @@ export function CaptionGenerationSettings({
 						<Trash className="size-5" aria-hidden="true" />
 					</Button>
 				</div>
+				{captionCueCount > 0 && onEditAllCaptions && (
+					<Button
+						type="button"
+						variant="secondary"
+						disabled={isGeneratingCaptions}
+						onClick={onEditAllCaptions}
+						className="h-8 gap-1.5 text-xs"
+					>
+						<Pen className="size-3.5" aria-hidden="true" />
+						{tSettings("captions.list.editAll", "Edit all captions")}
+					</Button>
+				)}
 				{advanced && (
 					<Button
 						type="button"
@@ -196,7 +242,9 @@ export function CaptionGenerationSettings({
 						onClick={onDeleteWhisperSmallModel}
 						className="h-7 self-start px-2 text-xs text-muted-foreground"
 					>
-						{tSettings("captions.deleteModel", "Delete Model")}
+						{isLocalModel
+							? tSettings("captions.unlinkModelFolder", "Unlink Folder")
+							: tSettings("captions.deleteModel", "Delete Model")}
 					</Button>
 				)}
 				{(isDownloading || isGeneratingCaptions) && (

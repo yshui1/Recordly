@@ -16,6 +16,7 @@ import { recordAppProcessDiagnostic } from "../register/exportDiagnostics";
 import { normalizeVideoSourcePath } from "../utils";
 import { type CaptionAudioCandidate, getCaptionCompanionAudioCandidates } from "./audioCandidates";
 import { resolveInstalledCaptionModel } from "./captionModels";
+import { getFasterWhisperModelStatus, transcribeFasterWhisperAudio } from "./fasterWhisper";
 import { mergeCaptionSources } from "./mergeSources";
 import { readWhisperCaptionOutput } from "./output";
 import { transcribeParakeetAudio } from "./parakeet";
@@ -96,7 +97,7 @@ function captionAudioFailure(label: string, readingSource: boolean, error: unkno
 export interface AutoCaptionGenerationOptions {
 	captionModelId?: CaptionModelId;
 	videoPath: string;
-	engine?: "parakeet" | "whisper";
+	engine?: "parakeet" | "whisper" | "faster-whisper";
 	parakeetModelPath?: string;
 	whisperExecutablePath?: string;
 	whisperModelPath?: string;
@@ -321,6 +322,14 @@ export async function detectSilenceIntervals(options: {
 	return parseSilenceIntervals(stderr ?? "");
 }
 
+async function getTranscriptionTimeoutMs(wavPath: string) {
+	// FFmpeg extracts mono 16-bit PCM. Estimating from file size includes any
+	// extra WAV metadata and gives slower systems three times the audio duration.
+	const { size } = await fs.stat(wavPath);
+	const audioDurationMs = ((size - 44) * 1000) / (CAPTION_PCM_SAMPLE_RATE * 2);
+	return Math.min(0x7fff_ffff, Math.max(30 * 60_000, Math.ceil(audioDurationMs * 3)));
+}
+
 async function generateCaptionsForSource(
 	options: AutoCaptionGenerationOptions & {
 		candidates: CaptionAudioCandidate[];
@@ -337,21 +346,32 @@ async function generateCaptionsForSource(
 	const selectedModel = options.captionModelId
 		? await resolveInstalledCaptionModel(options.captionModelId)
 		: null;
-	const useParakeet = selectedModel
-		? selectedModel.engine === "parakeet"
-		: options.engine === "parakeet" ||
-			(options.engine !== "whisper" && !options.whisperModelPath);
+	const useFasterWhisper = selectedModel
+		? selectedModel.engine === "faster-whisper"
+		: options.engine === "faster-whisper";
+	const fasterWhisperModelFolder = useFasterWhisper
+		? (selectedModel?.path ?? (await getFasterWhisperModelStatus()).path)
+		: null;
+	if (useFasterWhisper && !fasterWhisperModelFolder)
+		throw new Error("Choose your faster-whisper model folder in Caption settings first.");
+	const useParakeet =
+		!useFasterWhisper &&
+		(selectedModel
+			? selectedModel.engine === "parakeet"
+			: options.engine === "parakeet" ||
+				(options.engine !== "whisper" && !options.whisperModelPath));
 	const modelStatus = useParakeet ? await getParakeetModelStatus() : null;
 	const parakeetModelPath = selectedModel?.path ?? options.parakeetModelPath ?? modelStatus?.path;
 	if (useParakeet && !parakeetModelPath)
 		throw new Error("Download the Parakeet model in Caption settings first.");
-	const whisperExecutablePath = useParakeet
+	const useWhisperCpp = !useParakeet && !useFasterWhisper;
+	const whisperExecutablePath = !useWhisperCpp
 		? null
 		: await resolveWhisperExecutablePath(options.whisperExecutablePath);
 	const whisperModelPath =
 		selectedModel?.path ??
 		(options.whisperModelPath ? path.resolve(options.whisperModelPath) : null);
-	if (!useParakeet) {
+	if (useWhisperCpp) {
 		if (!whisperModelPath || !whisperExecutablePath)
 			throw new Error("Select a Whisper model first.");
 		await ensureReadableFile(whisperExecutablePath, {
@@ -369,6 +389,7 @@ async function generateCaptionsForSource(
 	const outputBase = `${tempBase}-whisper`;
 	const srtPath = `${outputBase}.srt`;
 	const jsonPath = `${outputBase}.json`;
+	const fasterWhisperScriptPath = `${tempBase}-faster-whisper.py`;
 
 	try {
 		const audioSource = await extractCaptionAudioSource({
@@ -379,7 +400,15 @@ async function generateCaptionsForSource(
 		});
 
 		let cues;
-		if (useParakeet) {
+		if (useFasterWhisper) {
+			cues = await transcribeFasterWhisperAudio({
+				wavPath,
+				modelFolder: fasterWhisperModelFolder!,
+				scriptPath: fasterWhisperScriptPath,
+				language: options.language,
+				timeoutMs: await getTranscriptionTimeoutMs(wavPath),
+			});
+		} else if (useParakeet) {
 			cues = await transcribeParakeetAudio(wavPath, parakeetModelPath!);
 		} else {
 			const language =
@@ -400,14 +429,7 @@ async function generateCaptionsForSource(
 				"0",
 			];
 
-			// FFmpeg extracts mono 16-bit PCM. Estimating from file size includes any
-			// extra WAV metadata and gives slower systems three times the audio duration.
-			const { size } = await fs.stat(wavPath);
-			const audioDurationMs = ((size - 44) * 1000) / (CAPTION_PCM_SAMPLE_RATE * 2);
-			const whisperTimeout = Math.min(
-				0x7fff_ffff,
-				Math.max(30 * 60_000, Math.ceil(audioDurationMs * 3)),
-			);
+			const whisperTimeout = await getTranscriptionTimeoutMs(wavPath);
 			let jsonEnabled = true;
 			try {
 				await executeWhisper(
@@ -463,6 +485,7 @@ async function generateCaptionsForSource(
 			fs.rm(wavPath, { force: true }),
 			fs.rm(srtPath, { force: true }),
 			fs.rm(jsonPath, { force: true }),
+			...(useFasterWhisper ? [fs.rm(fasterWhisperScriptPath, { force: true })] : []),
 		]);
 	}
 }

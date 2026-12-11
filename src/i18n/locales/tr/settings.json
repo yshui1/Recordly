@@ -257,7 +257,8 @@
 		"modelLanguages": {
 			"parakeet-v3": "25 Avrupa dili",
 			"whisper-base": "Çok dilli · 99 dil",
-			"whisper-small": "Çok dilli · 99 dil"
+			"whisper-small": "Çok dilli · 99 dil",
+			"faster-whisper-local": "Kendi model klasörünüz · Python · varsa GPU"
 		},
 		"selectOnTimeline": "Düzenlemek için zaman çizelgesinde bir altyazı seçin.",
 		"enabled": "Göster",
@@ -299,7 +300,30 @@
 		"generation": "Oluşturma",
 		"useCustomModel": "Özel kullan",
 		"generatingStatus": "Altyazılar oluşturuluyor. Bu biraz zaman alabilir.",
-		"editSaved": "Altyazı güncellendi"
+		"editSaved": "Altyazı güncellendi",
+		"localModelFolderUnset": "Model klasörü seçilmedi",
+		"changeModelFolder": "Klasörü değiştir",
+		"chooseFolderAndGenerate": "Model klasörünü seç ve altyazı oluştur",
+		"unlinkModelFolder": "Klasör bağlantısını kaldır",
+		"list": {
+			"title": "Tüm altyazılar",
+			"find": "Altyazılarda bul",
+			"matchCount": "{{total}} içinden {{shown}}",
+			"noMatches": "Eşleşen altyazı yok.",
+			"goTo": "{{number}}. altyazıya git",
+			"textLabel": "{{number}}. altyazı metni",
+			"cps": "KPS",
+			"cpsHint": "Saniye başına karakter",
+			"editAll": "Tüm altyazıları düzenle",
+			"matchCase": "Büyük/küçük harf duyarlı",
+			"replace": "Değiştir",
+			"replaceWith": "Şununla değiştir",
+			"replaceAll": "Tümünü değiştir",
+			"nothingReplaced": "Değiştirilecek bir şey yok.",
+			"replacedCount": "{{count}} altyazı güncellendi",
+			"removeCjkSpaces": "Çince/Japonca karakterler arasındaki boşlukları kaldır ({{count}})",
+			"clearFind": "Aramayı temizle"
+		}
 	},
 	"crop": {
 		"title": "Videoyu Kırp",

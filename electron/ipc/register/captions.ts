@@ -2,6 +2,7 @@ import path from "node:path";
 import { BrowserWindow, dialog, ipcMain } from "electron";
 import { isCaptionModelId } from "../../../src/shared/captionModels";
 import {
+	changeFasterWhisperModelFolder,
 	deleteCaptionModel,
 	downloadCaptionModel,
 	getCaptionModelStatus,
@@ -69,6 +70,18 @@ export function registerCaptionHandlers() {
 			return { success: true, path: await downloadCaptionModel(modelId, event.sender) };
 		} catch (error) {
 			return { success: false, error: String(error) };
+		}
+	});
+	ipcMain.handle("change-faster-whisper-model-folder", async (event) => {
+		try {
+			if (generatingCaptions)
+				throw new Error("Wait for caption generation to finish before changing the model.");
+			return { success: true, path: await changeFasterWhisperModelFolder(event.sender) };
+		} catch (error) {
+			return {
+				success: false,
+				error: error instanceof Error ? error.message : String(error),
+			};
 		}
 	});
 	ipcMain.handle("delete-caption-model", async (_, modelId: unknown) => {

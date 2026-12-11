@@ -9,7 +9,13 @@ import {
 	type CaptionModelDownloadProgress,
 	type CaptionModelId,
 	isCaptionModelId,
+	LOCAL_FASTER_WHISPER_MODEL_ID,
 } from "../../../src/shared/captionModels";
+import {
+	chooseFasterWhisperModelFolder,
+	getFasterWhisperModelStatus,
+	setConfiguredFasterWhisperModelFolder,
+} from "./fasterWhisper";
 import { receiveCaptionDownload } from "./modelDownloadTransport";
 import {
 	deleteParakeetModel,
@@ -31,6 +37,7 @@ export const WHISPER_CAPTION_FILES = {
 	},
 } as const;
 type WhisperId = keyof typeof WHISPER_CAPTION_FILES;
+type ManagedEngine = "parakeet" | "whisper" | "faster-whisper";
 type VerifiedFile = { size: number; sha256: string };
 const activeDownloads = new Map<WhisperId, Promise<string>>();
 const deleting = new Set<WhisperId>();
@@ -112,6 +119,7 @@ async function installedWhisper(id: WhisperId) {
 export async function getCaptionModelStatus(value: unknown) {
 	const id = checkedId(value);
 	if (id === "parakeet-v3") return getParakeetModelStatus();
+	if (id === LOCAL_FASTER_WHISPER_MODEL_ID) return getFasterWhisperModelStatus();
 	try {
 		return { success: true, exists: true, path: await installedWhisper(id) };
 	} catch {
@@ -125,13 +133,18 @@ export async function resolveInstalledCaptionModel(value: unknown) {
 		throw new Error("Download the selected caption model first.");
 	return {
 		id,
-		engine: id === "parakeet-v3" ? ("parakeet" as const) : ("whisper" as const),
+		engine: (id === "parakeet-v3"
+			? "parakeet"
+			: id === LOCAL_FASTER_WHISPER_MODEL_ID
+				? "faster-whisper"
+				: "whisper") as ManagedEngine,
 		path: status.path,
 	};
 }
 export async function downloadCaptionModel(value: unknown, sender: WebContents): Promise<string> {
 	const id = checkedId(value);
 	if (id === "parakeet-v3") return downloadParakeetModel(sender);
+	if (id === LOCAL_FASTER_WHISPER_MODEL_ID) return linkFasterWhisperModel(sender);
 	if (deleting.has(id)) throw new Error("The caption model is being deleted. Try again shortly.");
 	const listeners = subscribers.get(id) ?? new Set<WebContents>();
 	listeners.add(sender);
@@ -204,6 +217,8 @@ export async function downloadCaptionModel(value: unknown, sender: WebContents):
 export async function deleteCaptionModel(value: unknown) {
 	const id = checkedId(value);
 	if (id === "parakeet-v3") return deleteParakeetModel();
+	// Only forget the linked folder: the model files belong to the user.
+	if (id === LOCAL_FASTER_WHISPER_MODEL_ID) return setConfiguredFasterWhisperModelFolder(null);
 	if (activeDownloads.has(id))
 		throw new Error("Wait for the caption model download to finish before deleting it.");
 	if (deleting.has(id)) throw new Error("The caption model is already being deleted.");
@@ -213,4 +228,25 @@ export async function deleteCaptionModel(value: unknown) {
 	} finally {
 		deleting.delete(id);
 	}
+}
+
+/** "Downloading" a local model links an existing folder, asking for one if needed. */
+async function linkFasterWhisperModel(sender: WebContents, forcePick = false) {
+	const id = LOCAL_FASTER_WHISPER_MODEL_ID;
+	const status = await getFasterWhisperModelStatus();
+	const folder =
+		!forcePick && status.exists && status.path
+			? status.path
+			: await chooseFasterWhisperModelFolder(sender);
+	sendCaptionModelDownloadProgress(sender, {
+		modelId: id,
+		status: "downloaded",
+		progress: 100,
+		path: folder,
+	});
+	return folder;
+}
+
+export function changeFasterWhisperModelFolder(sender: WebContents) {
+	return linkFasterWhisperModel(sender, true);
 }

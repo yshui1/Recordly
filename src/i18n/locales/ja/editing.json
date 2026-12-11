@@ -172,5 +172,8 @@
 	"mergeClipsUnavailable": "結合するには、速度とオーディオ設定が同じ連続した映像が必要です。",
 	"mergeClips": "クリップを結合",
 	"captionStyleClassic": "クラシック",
-	"captionStyleReveal": "リビール"
+	"captionStyleReveal": "リビール",
+	"fasterWhisperFolderFailed": "faster-whisper モデルフォルダーを使用できませんでした",
+	"fasterWhisperFolderSelected": "faster-whisper モデルフォルダーを選択しました",
+	"fasterWhisperFolderForgotten": "モデルフォルダーのリンクを解除しました（ファイルは保持されています）"
 }
