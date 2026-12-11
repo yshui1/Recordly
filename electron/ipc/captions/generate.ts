@@ -29,6 +29,11 @@ import {
 	SILENCE_NOISE_DB,
 	type SilenceInterval,
 } from "./silence";
+import {
+	getCommonWhisperInstallFolders,
+	getWhisperBinaryNames,
+	getWhisperExecutableCandidatesFromPath,
+} from "./whisperExecutable";
 
 const execFileAsync = promisify(execFile);
 const CAPTION_PCM_SAMPLE_RATE = 16_000;
@@ -114,8 +119,27 @@ async function executeWhisper(whisperExecutablePath: string, args: string[], tim
 	}
 }
 
-export async function ensureReadableFile(filePath: string, options?: { executable?: boolean }) {
-	await fs.access(filePath, fsConstants.R_OK);
+export async function ensureReadableFile(
+	filePath: string,
+	options?: { executable?: boolean; label?: string },
+) {
+	try {
+		await fs.access(filePath, fsConstants.R_OK);
+	} catch (error) {
+		if (!options?.label) throw error;
+		const code = (error as { code?: unknown } | null)?.code;
+		throw new Error(
+			code === "ENOENT"
+				? `${options.label} was not found at ${filePath}.`
+				: `${options.label} is not readable at ${filePath}.`,
+		);
+	}
+	// Windows reports folders as readable and "executable", so check for a real file.
+	if ((options?.label || options?.executable) && !(await fs.stat(filePath)).isFile()) {
+		throw new Error(
+			`${options.label ?? "The selected path"} is a folder, not a file: ${filePath}.`,
+		);
+	}
 	if (options?.executable) {
 		try {
 			await fs.access(filePath, fsConstants.X_OK);
@@ -128,21 +152,26 @@ export async function ensureReadableFile(filePath: string, options?: { executabl
 export async function isExecutableFile(filePath: string) {
 	try {
 		await fs.access(filePath, fsConstants.R_OK | fsConstants.X_OK);
-		return true;
+		// Windows treats any existing path, folders included, as executable.
+		return (await fs.stat(filePath)).isFile();
 	} catch {
 		return false;
 	}
 }
 
 export async function resolveWhisperExecutablePath(preferredPath?: string | null) {
+	// A selected path or WHISPER_CPP_PATH may name the executable or its whisper.cpp folder.
 	const candidatePaths = [
-		preferredPath?.trim() || null,
+		...getWhisperExecutableCandidatesFromPath(preferredPath),
 		...getBundledWhisperExecutableCandidates(),
-		process.env["WHISPER_CPP_PATH"]?.trim() || null,
+		...getWhisperExecutableCandidatesFromPath(process.env["WHISPER_CPP_PATH"]),
 		process.platform === "darwin" ? "/opt/homebrew/bin/whisper-cli" : null,
 		process.platform === "darwin" ? "/usr/local/bin/whisper-cli" : null,
 		process.platform === "darwin" ? "/opt/homebrew/bin/whisper-cpp" : null,
 		process.platform === "darwin" ? "/usr/local/bin/whisper-cpp" : null,
+		...getCommonWhisperInstallFolders().flatMap((folder) =>
+			getWhisperExecutableCandidatesFromPath(folder),
+		),
 	].filter((value): value is string => Boolean(value));
 
 	for (const candidate of candidatePaths) {
@@ -153,12 +182,7 @@ export async function resolveWhisperExecutablePath(preferredPath?: string | null
 	}
 
 	const pathCommand = process.platform === "win32" ? "where" : "which";
-	const binaryNames =
-		process.platform === "win32"
-			? ["whisper-cli.exe", "whisper.exe", "main.exe"]
-			: ["whisper-cli", "whisper-cpp", "whisper", "main"];
-
-	for (const binaryName of binaryNames) {
+	for (const binaryName of getWhisperBinaryNames()) {
 		const result = spawnSync(pathCommand, [binaryName], { encoding: "utf-8" });
 		if (result.status === 0) {
 			const resolvedPath = result.stdout
@@ -174,7 +198,7 @@ export async function resolveWhisperExecutablePath(preferredPath?: string | null
 
 	throw new Error(
 		`No Whisper runtime was found for ${process.platform}/${process.arch}. ` +
-			"This Recordly build is missing its bundled caption runtime. Reinstall or update Recordly, or select a whisper-cli executable in Caption settings.",
+			"This Recordly build is missing its bundled caption runtime. Reinstall or update Recordly, select a whisper-cli executable in Caption settings, or set WHISPER_CPP_PATH to whisper-cli or its folder.",
 	);
 }
 
@@ -330,8 +354,11 @@ async function generateCaptionsForSource(
 	if (!useParakeet) {
 		if (!whisperModelPath || !whisperExecutablePath)
 			throw new Error("Select a Whisper model first.");
-		await ensureReadableFile(whisperExecutablePath, { executable: true });
-		await ensureReadableFile(whisperModelPath);
+		await ensureReadableFile(whisperExecutablePath, {
+			executable: true,
+			label: "Whisper runtime",
+		});
+		await ensureReadableFile(whisperModelPath, { label: "Whisper model file" });
 	}
 
 	const tempBase = path.join(

@@ -53,7 +53,7 @@ vi.mock("./parakeetModel", () => ({
 	getParakeetModelStatus: async () => ({ success: true, exists: true, path: "/parakeet-model" }),
 }));
 
-import { generateAutoCaptionsFromVideo } from "./generate";
+import { generateAutoCaptionsFromVideo, resolveWhisperExecutablePath } from "./generate";
 import * as captionSegmentation from "./segment";
 
 const options = { videoPath: "/video.mp4", whisperModelPath: "/model.bin" };
@@ -84,7 +84,7 @@ beforeEach(() => {
 	mocks.readFile
 		.mockReset()
 		.mockImplementation(async (file: string) => (file.endsWith(".json") ? json : srt));
-	mocks.stat.mockReset().mockResolvedValue({ size: 44 + 2 * 32000 });
+	mocks.stat.mockReset().mockResolvedValue({ size: 44 + 2 * 32000, isFile: () => true });
 	mocks.rm.mockResolvedValue(undefined);
 });
 
@@ -99,7 +99,7 @@ describe("caption generation pipeline", () => {
 		minutes,
 		expectedMinutes,
 	}) => {
-		mocks.stat.mockResolvedValue({ size: 44 + minutes * 60 * 32_000 });
+		mocks.stat.mockResolvedValue({ size: 44 + minutes * 60 * 32_000, isFile: () => true });
 		await generateAutoCaptionsFromVideo(options);
 		expect(whisperCalls()).toHaveLength(1);
 		expect(whisperCalls()[0][2]).toMatchObject({ timeout: expectedMinutes * 60_000 });
@@ -391,5 +391,41 @@ describe("Parakeet caption generation", () => {
 		expect(mocks.parakeet).toHaveBeenCalledWith(expect.any(String), "/new-model");
 		expect(whisperCalls()).toHaveLength(0);
 		expect(result.cues).toEqual([]);
+	});
+});
+
+describe("Whisper runtime resolution", () => {
+	const folder = path.resolve("/tools/whisper");
+	const binaryName = process.platform === "win32" ? "whisper-cli.exe" : "whisper-cli";
+
+	it("finds whisper-cli inside a selected folder instead of returning the folder", async () => {
+		const executable = path.join(folder, "build", "bin", "Release", binaryName);
+		mocks.access.mockImplementation(async (file: string) => {
+			if (file !== folder && file !== executable)
+				throw Object.assign(new Error(), { code: "ENOENT" });
+		});
+		mocks.stat.mockImplementation(async (file: string) => ({ isFile: () => file !== folder }));
+		await expect(resolveWhisperExecutablePath(folder)).resolves.toBe(executable);
+	});
+
+	it("falls back to the bundled runtime when a selected folder has no executable", async () => {
+		mocks.access.mockImplementation(async (file: string) => {
+			if (file !== whisperPath && file !== folder)
+				throw Object.assign(new Error(), { code: "ENOENT" });
+		});
+		mocks.stat.mockImplementation(async (file: string) => ({ isFile: () => file !== folder }));
+		await expect(resolveWhisperExecutablePath(folder)).resolves.toBe(whisperPath);
+	});
+
+	it("rejects a folder chosen as the Whisper model", async () => {
+		const modelFolder = path.resolve("/models");
+		mocks.stat.mockImplementation(async (file: string) => ({
+			size: 44 + 2 * 32000,
+			isFile: () => file !== modelFolder,
+		}));
+		await expect(
+			generateAutoCaptionsFromVideo({ ...options, whisperModelPath: "/models" }),
+		).rejects.toThrow("Whisper model file is a folder");
+		expect(whisperCalls()).toHaveLength(0);
 	});
 });
